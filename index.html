@@ -121,6 +121,7 @@ form input{flex:1;min-height:50px;font:16px "Gothic A1",sans-serif;padding:0 14p
 .chips.mine button{background:var(--ok);border-color:var(--ok);color:#fff}
 .chips.ex{margin-top:14px;clear:both}
 .chips.ex button{font-size:15px;min-height:40px}
+#clsWait{display:flex;align-items:center;gap:10px;background:var(--acc);color:#fff;border-radius:16px;padding:12px 14px;margin:0 0 14px;font-weight:700;overflow-wrap:anywhere}#clsWait.hidden{display:none}#clsWait p{flex:1;min-width:0;margin:0}#clsWait b{display:block;font-size:18px}#clsWait button{flex:none;min-height:44px;padding:0 12px;border:2px solid #fff;border-radius:22px;background:transparent;color:#fff;font:700 15px "Gothic A1",sans-serif;cursor:pointer}
 .clsIn{margin-top:22px;padding:16px;border:2px dashed var(--line);border-radius:16px}.clsIn b{font:400 19px Jua,sans-serif}.clsIn .btn{margin-top:6px}
 li .only.cls{background:var(--acc);color:#fff}
 .hello #clsLine{background:var(--acc);color:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:18px;font-weight:800;overflow-wrap:anywhere}
@@ -282,6 +283,7 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
 
   <nav class="steps" id="steps" aria-label="화면 이동"><button type="button" data-n="1">시작</button><button type="button" data-n="2">준비물</button><button type="button" data-n="3">체크</button><button type="button" data-n="4">알람</button><button type="button" data-n="5">점수</button></nav>
 
+  <div id="clsWait" class="hidden" aria-live="polite"><p><b id="clsWaitList"></b><span id="clsWaitHow"></span></p><button type="button" id="clsWaitNo" aria-label="반 준비물 넣지 않기">빼기</button></div>
   <section class="card setup hidden" id="setup">
     <h2>이름이 무엇인가요?</h2>
     <p>매일 아침, 챙길 것만 딱 알려 줄게요.</p>
@@ -761,6 +763,7 @@ function go(n) {
   const moved = scene !== n; scene = n;
   for (const k in SCENES) $(SCENES[k]).classList.toggle('hidden', +k !== n);
   $('note').classList.toggle('hidden', n !== 3);
+  waitUI();
   stepsUI();
   if (n === 1) $('backBtn').classList.toggle('hidden', !ready);
   if (n !== 5) parentOpen = false; else ptsUI();
@@ -775,6 +778,12 @@ function stepsUI() {
     if (n === scene) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
   });
 }
+function waitUI() { // 처음 온 사람이 반 준비물을 넣겠다고 했으면, 준비물을 다 고를 때까지 위에 보여 줌
+  const w = S.wait, on = !ready && !!w && scene < 3; $('clsWait').classList.toggle('hidden', !on); if (!on) return;
+  $('clsWaitList').textContent = '우리 반 준비물: ' + w.items.join(', ');
+  $('clsWaitHow').textContent = scene === 1 ? '이름을 적고 내 준비물을 고르면 같이 넣어 줄게요.' : `“이걸로 시작!”을 누르면 ${dayName(w.k)}에 같이 넣어 줄게요.`;
+}
+$('clsWaitNo').addEventListener('click', () => { delete S.wait; save(); waitUI(); });
 function loadSaved() { // 저장된 내 목록을 고르기 화면에 불러옴
   mine = S.items.map(i => i.t); sugg = mine.slice();
   renderPick();
@@ -866,6 +875,7 @@ function start() {
   delete S.draft; ready = true; render();
   wasAll = $('app').classList.contains('all');
   toast('저장했어요', false);
+  const w = S.wait; delete S.wait; save(); if (w) takeCls(w); // 기다리던 반 준비물도 같이 넣기
 }
 $('changeJob').addEventListener('click', openSetup);
 
@@ -1296,7 +1306,11 @@ $('clsCopy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(t); toast('복사했어요. 반 단톡방에 붙여 넣어요', false); }
   catch (e) { $('clsLink').value = t; $('clsLink').classList.remove('hidden'); $('clsLink').focus(); $('clsLink').select(); toast('아래 글을 길게 눌러 복사해요', false); }
 });
-$('clsMine').addEventListener('click', () => takeCls(clsCard));
+$('clsMine').addEventListener('click', () => {
+  if (ready) { takeCls(clsCard); return; }
+  S.wait = clsCard; save(); // 처음이면 이름과 내 준비물부터 고르고, 반 준비물은 그때 같이 넣음
+  if (S.name) $('midBtn').click(); else openSetup();
+});
 function hashCls() { // 링크로 들어왔을 때. 주소에서 지워서 새로고침해도 또 들어오지 않게 함
   const c = readCls(location.hash); if (!c) return;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
