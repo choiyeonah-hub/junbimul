@@ -121,9 +121,14 @@ form input{flex:1;min-height:50px;font:16px "Gothic A1",sans-serif;padding:0 14p
 .chips.mine button{background:var(--ok);border-color:var(--ok);color:#fff}
 .chips.ex{margin-top:14px;clear:both}
 .chips.ex button{font-size:15px;min-height:40px}
-#jobForm{display:flex;gap:8px;align-items:stretch}
-#jobForm input{min-width:0}
-#jobForm .btn{flex:none;white-space:nowrap}
+.clsIn{margin-top:22px;padding:16px;border:2px dashed var(--line);border-radius:16px}.clsIn b{font:400 19px Jua,sans-serif}.clsIn .btn{margin-top:6px}
+li .only.cls{background:var(--acc);color:#fff}
+.hello #clsLine{background:var(--acc);color:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:18px;font-weight:800;overflow-wrap:anywhere}
+#classCard h2{font:400 26px/1.2 Jua,sans-serif;margin:0 0 4px}#classCard>p{margin:0 0 10px;color:var(--soft)}
+#classCard label{display:block;font-weight:700;font-size:14px;color:var(--soft);margin-top:12px}
+#clsDone{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
+#clsDone h3{font:400 22px/1.3 Jua,sans-serif;margin:0 0 4px;overflow-wrap:anywhere}#clsDone p{margin:0 0 12px;overflow-wrap:anywhere}
+#clsQr{background:#fff;border-radius:16px;padding:6px;width:min(100%,300px);margin:0 auto}#clsQr svg{display:block;width:100%;height:auto}
 #sugg{touch-action:none;user-select:none;-webkit-user-select:none}
 #sugg button{-webkit-touch-callout:none}
 .status{color:var(--soft);font-weight:600;margin:10px 0 0;min-height:1.5em}
@@ -279,25 +284,20 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
 
   <section class="card setup hidden" id="setup">
     <h2>이름이 무엇인가요?</h2>
-    <p>날마다 이름을 부르며 날씨, 미세먼지, 준비물을 알려 드려요.</p>
+    <p>매일 아침, 챙길 것만 딱 알려 줄게요.</p>
     <div class="two"><label>이름<input class="fld" id="nameInput" maxlength="12" placeholder="예: 김하늘" autocomplete="off"></label><label>사는 곳<select class="fld" id="region"></select></label></div>
-    <p class="hint">이름은 이 기기에만 저장돼요. 별명을 적어도 돼요. 사는 곳은 날씨를 찾을 때만 써요.</p>
-    <button class="btn start" id="midBtn" type="button">중학생 준비물 보기</button>
+    <p class="hint">이름은 이 기기에만 저장돼요. 별명도 좋아요.</p>
+    <button class="btn start" id="midBtn" type="button">내 준비물 고르기</button>
     <button class="btn ghost wide hidden" id="backBtn" type="button">체크리스트로 돌아가기</button>
-    <h3>중학생이 아닌가요?</h3>
-    <p>하는 일을 알려 주면 필요한 준비물을 추천해 드려요.</p>
-    <form id="jobForm">
-      <input id="jobInput" maxlength="30" placeholder="예: 간호사, 요리사" aria-label="내 직업">
-      <button class="btn" id="jobBtn" type="submit">추천받기</button>
-    </form>
-    <div class="chips ex" id="examples"></div>
-    <p class="status" id="status" aria-live="polite"></p>
-
+    <div class="clsIn">
+      <b>선생님이나 반 대표인가요?</b>
+      <p>한 명만 적으면 반 친구들이 모두 받아요.</p>
+      <button class="btn ghost wide" id="clsOpen1" type="button">우리 반에 준비물 보내기</button>
+    </div>
   </section>
   <section class="card setup hidden" id="pick">
-      <h2 id="suggTitle">추천 준비물</h2>
-      <p id="suggNote" class="hidden">아직 이 직업의 목록이 없어서, 누구나 챙기는 기본 준비물을 보여 드려요.</p>
-      <p>필요 없는 건 <b>한 번 누르면 빠져요</b>. 다시 누르면 다시 들어가요. 누른 채로 쓱 밀면 여러 개를 한 번에 빼거나 넣어요.</p>
+      <h2 id="suggTitle">매일 챙길 준비물</h2>
+      <p>안 쓰는 건 <b>눌러서 빼요</b>. 쓱 밀면 여러 개도 돼요.</p>
       <div class="pickHead"><b id="pickCount"></b><span class="row" style="margin:0;flex-wrap:nowrap"><button class="btn ghost small" type="button" id="allIn">모두 넣기</button><button class="btn ghost small" type="button" id="allOut">모두 빼기</button></span></div>
       <div class="chips" id="sugg"></div>
       <h3>직접 적기</h3>
@@ -307,15 +307,16 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
       </form>
       <h3>내 준비물 <span id="mineCount"></span></h3>
       <div class="chips mine" id="mine"></div>
-      <div class="nav"><button class="btn ghost" id="toJob" type="button">이전</button><button class="btn main" id="startBtn" type="button">이 목록으로 시작하기</button></div>
+      <div class="nav"><button class="btn ghost" id="toJob" type="button">이전</button><button class="btn main" id="startBtn" type="button">이걸로 시작!</button></div>
   </section>
 
   <section class="card hidden" id="card">
     <div class="hello" id="hello">
       <h2 id="helloName"></h2>
+      <p id="clsLine" class="hidden"></p>
       <p id="wxLine" aria-live="polite"></p>
       <p id="listLine"></p>
-      <div class="hidden" id="wxMore"><p>날씨를 보니 이것도 챙기면 좋아요. 누르면 들어가요.</p><div class="chips" id="wxChips"></div></div>
+      <div class="hidden" id="wxMore"><p>날씨 때문에 이것도! 누르면 들어가요.</p><div class="chips" id="wxChips"></div></div>
       <div class="btnRow"><button type="button" id="nameAsk">이름 알려 주기</button><button type="button" id="wxGo">날씨 알아보기</button><button type="button" id="wxSelf" aria-controls="wxPick">날씨 직접 고르기</button></div>
       <div class="chips hidden" id="wxPick" role="group" aria-label="날씨 직접 고르기"></div>
       <p class="src" id="wxSrc"></p>
@@ -332,22 +333,23 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
     <div class="prog"><span>챙긴 준비물</span><b id="count">0 / 0</b></div>
     <div class="bar"><i id="fill"></i></div>
     <ul id="list"></ul>
-    <button class="btn wide" id="noteBtn" type="button" aria-expanded="false" aria-controls="notice">선생님이 알려 준 준비물 넣기</button>
+    <button class="btn wide" id="noteBtn" type="button" aria-expanded="false" aria-controls="notice">선생님이 알려 준 것 넣기</button>
+    <button class="btn ghost wide" id="clsOpen2" type="button" style="margin-top:8px">우리 반에 보내기</button>
     <div class="hidden" id="notice">
       <div id="photoBox" class="hidden">
         <h3>사진으로 넣기</h3>
         <label class="btn ghost file">사진 고르기<input type="file" id="noteFile" accept="image/*" multiple aria-label="선생님이 알려 준 준비물 사진"></label>
         <div id="thumbs"></div>
-        <p class="hint" style="margin-bottom:14px">칠판, 알림장, 안내문 사진을 올리면 AI가 목록을 만들어요. 사진은 AI(Claude)에게 보내고 이 앱에는 저장하지 않아요. 얼굴이나 이름이 나온 사진은 올리지 마세요.</p>
+        <p class="hint" style="margin-bottom:14px">칠판이나 알림장 사진을 올리면 AI가 목록을 만들어요. 사진은 AI(Claude)에게 보내고 저장하지 않아요. 얼굴이나 이름이 나온 사진은 올리지 마세요.</p>
       </div>
-      <p class="hint hidden" id="noPhoto" style="margin:0 0 10px">여기서는 AI를 쓸 수 없어서 사진을 읽지 못해요. 글을 붙여 넣으면 목록으로 나눠 드려요.</p>
+      <p class="hint hidden" id="noPhoto" style="margin:0 0 10px">알림장 글이나 친구가 보낸 링크를 붙여 넣어요. 사진은 여기서 못 읽어요.</p>
       <label><b>글로 넣기</b><textarea class="fld" id="noteText" maxlength="3000" placeholder="예: 내일 준비물: 리코더, 색연필, 가위"></textarea></label>
       <button class="btn wide" id="noteGo" type="button">목록 만들기</button>
       <p class="status" id="noteMsg" aria-live="polite"></p>
       <div class="hidden" id="foundBox"><ul id="foundList"></ul><button class="btn wide" id="noteAdd" type="button"></button></div>
     </div>
     <div class="scope"><span>추가·삭제할 때</span><div class="seg" id="scope" role="radiogroup" aria-label="추가·삭제 범위"><button type="button" data-s="day" aria-pressed="true">이 날만</button><button type="button" data-s="all" aria-pressed="false">매일</button></div></div>
-    <p class="hint" style="margin-top:8px">요일마다 다른 준비물은 "매일"을 눌러 요일을 고르세요. 예: 체육복은 화·목</p>
+    <p class="hint" style="margin-top:8px">체육복처럼 요일마다 다르면 "매일"을 눌러 요일을 골라요.</p>
     <form id="add">
       <input id="newItem" maxlength="30" placeholder="준비물 추가 (예: 우산)" aria-label="새 준비물">
       <button class="btn" type="submit">추가</button>
@@ -359,7 +361,7 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
   </section>
   <section class="card hidden" id="alarmCard">
     <h2>알람</h2>
-    <p>말로 하거나 적어서 알람을 맞춰요. "말로 요청하기"를 누르고 "내일 아침 7시에 깨워줘"처럼 말해 보세요.</p>
+    <p>"내일 아침 7시에 깨워줘"처럼 말하거나 적어요.</p>
     <form class="say" id="sayForm">
       <input id="sayInput" maxlength="60" placeholder="예: 준비물 알림은 7시 반에" aria-label="알람 말하기 또는 적기">
       <div class="sayBtns">
@@ -389,7 +391,7 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
     </form>
     <div class="alarms" id="alarms"></div>
     <button class="btn start nightBtn" id="nightBtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>잘 때 알람 대기 켜기</button>
-    <p class="hint">화면이 꺼지면 휴대폰이 앱을 잠재워서 알람이 안 울릴 수 있어요. 잘 때 이 버튼을 누르고 충전기에 꽂아 두면, 화면을 까맣게 켜 둔 채로 알람을 기다려요.</p>
+    <p class="hint">화면이 꺼지면 알람이 안 울릴 수 있어요. 잘 때 이걸 켜고 충전기에 꽂아 두세요.</p>
     <div class="snooze hidden" id="snoozeBox"><span id="snoozeMsg"></span><button type="button" id="snoozeCancel">취소</button></div>
     <h3 class="sub">알람음</h3>
     <div class="chips" id="sounds"></div>
@@ -410,7 +412,7 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
         </div>
       </form>
       <p class="reply" id="linkMsg" aria-live="polite"></p>
-      <p class="hint">알람은 먼저 멜로디로 울려요. 그때 "유튜브에서 노래 틀기"를 누르면 고른 노래가 열려요. 유튜브는 저절로 틀 수 없게 막혀 있어요.</p>
+      <p class="hint">알람이 울리면 "유튜브에서 노래 틀기"를 눌러야 노래가 나와요.</p>
     </div>
     <h3 class="sub">소리 크기 <span id="volVal"></span></h3>
     <div class="volrow">
@@ -420,16 +422,36 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
     </div>
     <p class="hint" id="volSay" style="margin:0 0 10px;font-weight:700;text-align:center" aria-live="off"></p>
     <button class="btn ghost small" id="preview" type="button" style="width:100%">내 알람음으로 들어보기</button>
-    <p class="hint">휴대폰 볼륨이 작으면 알람도 작게 들려요. 휴대폰 볼륨을 먼저 올려 주세요. 유튜브 노래의 크기는 휴대폰 볼륨 버튼으로 조절해요.</p>
+    <p class="hint">휴대폰 볼륨도 같이 올려 주세요.</p>
     <button class="btn start hidden" id="calBtn" type="button">휴대폰 캘린더에 알람 넣기</button>
     <p class="hint" id="alarmHint"></p>
     <div class="nav"><button class="btn ghost" id="toList" type="button">체크리스트로 돌아가기</button></div>
+  </section>
+  <section class="card hidden" id="classCard">
+    <h2>우리 반에 준비물 보내기</h2>
+    <p>한 명만 적으면 반 친구들이 모두 받아요.</p>
+    <label>가져올 날<select class="fld" id="clsDay"></select></label>
+    <label>준비물<textarea class="fld" id="clsText" maxlength="600" placeholder="예: 리코더, 색연필, 가위"></textarea></label>
+    <label>반 이름 (안 적어도 돼요)<input class="fld" id="clsName" maxlength="12" placeholder="예: 1학년 3반" autocomplete="off"></label>
+    <button class="btn start" id="clsGo" type="button">링크와 QR 만들기</button>
+    <p class="status" id="clsMsg" aria-live="polite"></p>
+    <div class="hidden" id="clsDone">
+      <h3 id="clsHead"></h3>
+      <p id="clsList"></p>
+      <div id="clsQr" role="img" aria-label="우리 반 준비물 QR 코드"></div>
+      <button class="btn wide" id="clsShare" type="button">친구들에게 보내기</button>
+      <button class="btn ghost wide" id="clsCopy" type="button" style="margin-top:8px">링크 복사하기</button>
+      <button class="btn ghost wide" id="clsMine" type="button" style="margin-top:8px">내 목록에도 넣기</button>
+      <textarea class="fld hidden" id="clsLink" readonly aria-label="보낼 글"></textarea>
+      <p class="hint" style="margin-top:12px">링크를 받은 사람은 누구나 볼 수 있어요. 친구 이름이나 전화번호는 적지 마세요.</p>
+    </div>
+    <div class="nav"><button class="btn ghost" id="clsBack" type="button">돌아가기</button></div>
   </section>
   <section class="card hidden" id="points">
     <h2 id="ptTitle"></h2>
     <b id="ptBal"></b>
     <p id="ptWon"></p>
-    <p class="hint" style="margin-top:4px">오늘이나 내일 준비물을 다 챙기면 10점을 받아요. 하루에 한 번만 받아요.</p>
+    <p class="hint" style="margin-top:4px">오늘이나 내일 것을 다 챙기면 10점! 하루에 한 번이에요.</p>
     <div class="week" id="ptWeek"></div>
     <p id="ptStreak" style="font-weight:700;margin:0 0 12px"></p>
     <div class="hidden" id="giftBox"><b id="giftName"></b><p id="giftLeft"></p><div class="bar"><i id="giftBar"></i></div></div>
@@ -457,7 +479,7 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
       <button class="btn ghost wide" id="lockBtn" type="button">부모님 화면 잠그기</button>
     </div>
   </section>
-  <p class="note" id="note">목록은 이 기기에 저장되고, 날짜마다 체크가 따로 저장돼요.</p>
+  <p class="note" id="note">내 목록은 이 기기에만 저장돼요.</p>
 </main>
 <div class="ring" id="ring" role="alertdialog" aria-labelledby="ringTitle">
   <div class="clock" id="ringClock"></div>
@@ -494,29 +516,8 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
 
 <script>
 {
-// Claude에 연결할 수 없을 때 쓰는 직업별 기본 목록
-const BOOK = [
-  [['대학','대학원'], ['노트북','충전기','전공 책','필기구','학생증','지갑','휴대폰','이어폰','텀블러']],
-  [['중학'], ['필통','교과서','공책','숙제','프린트','체육복','실내화','학생증','물통','휴대폰']],
-  [['초등','고등','학생'], ['숙제','필통','교과서','공책','프린트','실내화','물통','체육복','알림장','휴대폰']],
-  [['개발','프로그래머','엔지니어'], ['노트북','충전기','사원증','이어폰','휴대폰','지갑','텀블러','마우스']],
-  [['간호'], ['간호사 신분증','근무복','간호화','볼펜','펜라이트','메모 수첩','시계','마스크','도시락','휴대폰']],
-  [['의사','의료'], ['의사 가운','청진기','신분증','펜라이트','볼펜','휴대폰','충전기','지갑']],
-  [['교사','선생','강사'], ['수업 자료','노트북','교과서','출석부','보드마커','USB','텀블러','사원증','휴대폰']],
-  [['요리','셰프','조리'], ['조리복','앞치마','조리화','칼 세트','위생모','수건','휴대폰','지갑']],
-  [['디자이너'], ['노트북','충전기','태블릿','펜슬','스케치북','사원증','이어폰','휴대폰']],
-  [['경찰'], ['경찰 신분증','근무복','무전기','수첩','볼펜','휴대폰','지갑']],
-  [['소방'], ['소방관 신분증','근무복','안전화','개인 장갑','물병','휴대폰','지갑']],
-  [['군인','장교','부사관'], ['군인 신분증','전투복','군화','수첩','휴대폰','지갑','물병']],
-  [['미용','헤어','네일'], ['가위 세트','빗','앞치마','드라이어','분무기','휴대폰','지갑']],
-  [['배달','택배','기사','운전'], ['운전면허증','휴대폰','보조 배터리','차 키','장갑','물병','지갑','선글라스']],
-  [['운동','선수','트레이너','코치'], ['운동복','운동화','수건','물병','보호대','휴대폰','지갑']],
-  [['건설','현장','기술자'], ['안전모','안전화','작업복','장갑','줄자','휴대폰','물병','지갑']],
-  [['회사','직장','사무','공무원','영업','은행'], ['노트북','충전기','사원증','지갑','휴대폰','이어폰','명함','텀블러']],
-];
-const BASIC = ['휴대폰','지갑','열쇠','충전기','신분증','물병','우산','이어폰'];
-const EXAMPLES = ['초등학생','고등학생','대학생','회사원','간호사','개발자','요리사','교사'];
-const fromBook = job => (BOOK.find(([keys]) => keys.some(k => job.includes(k))) || [0, BASIC])[1].slice();
+// 중학생이 매일 챙기는 기본 준비물
+const MID = ['필통', '교과서', '공책', '숙제', '프린트', '체육복', '실내화', '학생증', '물통', '휴대폰'];
 
 const KEY = 'prep-check-v2', OLD = 'prep-check-v1';
 const pad = n => String(n).padStart(2, '0');
@@ -538,7 +539,7 @@ if (!S) { // 예전 버전(학생/회사원 탭)에 저장된 목록을 옮겨 �
   } catch (e) {}
 }
 if (!S || !Array.isArray(S.items)) S = { job: '', items: [] };
-const firstRun = !S.items.length && !S.job; // 아직 목록을 시작하지 않은 사람 → 직업 화면부터
+const firstRun = !S.items.length && !S.job; // 아직 목록을 시작하지 않은 사람 → 첫 화면부터
 S.days = S.days || {};
 // 예전 버전: 체크가 물건에 붙어 있었음 → 그날 날짜의 체크로 옮김
 if (S.day) {
@@ -553,8 +554,9 @@ function DAY(k) { return S.days[k] || (S.days[k] = { c: {}, x: [], off: [] }); }
 // 그날의 준비물 = 매일 챙기는 것(그날 뺀 것 제외) + 그날만 챙기는 것
 function dayItems(k) {
   const d = S.days[k] || { c: {}, x: [], off: [] };
-  return [...S.items.filter(i => !d.off.includes(i.id) && (!i.wd || i.wd.includes(kDate(k).getDay()))), ...d.x.map(i => ({ ...i, only: true }))]
-    .map(i => ({ ...i, c: !!d.c[i.id] }));
+  const all = [...S.items.filter(i => !d.off.includes(i.id) && (!i.wd || i.wd.includes(kDate(k).getDay()))), ...d.x.map(i => ({ ...i, only: true }))]
+    .map(i => ({ ...i, c: !!d.c[i.id], cls: (d.cls || []).includes(i.t) })); // cls: 우리 반 링크로 받은 것 → 맨 위로
+  return [...all.filter(i => i.cls), ...all.filter(i => !i.cls)];
 }
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
 const kDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -571,12 +573,12 @@ $('date').textContent = new Date().toLocaleDateString('ko-KR', { month: 'long', 
 function render(fromClick) {
   if (fromClick !== true) fromClick = false;
   const items = dayItems(view), r = rel(view);
-  $('jobTitle').textContent = S.job ? S.job + '의 준비물' : '내 준비물';
+  $('jobTitle').textContent = '내 준비물';
   $('dayHead').textContent = (r ? r + ' · ' : '') + longDay(view);
-  $('cheerT').textContent = (S.name ? S.name + '님, ' : '') + '잘했어요! ' + (r && r !== '오늘' ? r + ' ' : '') + '준비물을 다 챙겼어요.';
+  $('cheerT').textContent = (S.name ? S.name + ', ' : '') + '최고예요! ' + (r && r !== '오늘' ? r + ' ' : '') + '준비물을 다 챙겼어요.';
   $('list').innerHTML = items.length ? items.map(i =>
     `<li><label><input type="checkbox" data-id="${i.id}" ${i.c ? 'checked' : ''}><span>${esc(i.t)}</span></label>` +
-    (i.only ? '<span class="only">이 날만</span>' : `<button type="button" class="only wd" data-wd="${i.id}" aria-label="${esc(i.t)} 챙길 요일: ${wdText(i)}">${wdText(i)}</button>`) +
+    (i.cls ? '<span class="only cls">우리 반</span>' : i.only ? '<span class="only">이 날만</span>' : `<button type="button" class="only wd" data-wd="${i.id}" aria-label="${esc(i.t)} 챙길 요일: ${wdText(i)}">${wdText(i)}</button>`) +
     `<button class="del" data-del="${i.id}" aria-label="${esc(i.t)} 삭제">×</button></li>`).join('')
     : '<li class="empty">준비물을 추가해 주세요</li>';
   renderDays();
@@ -742,8 +744,8 @@ $('clear').addEventListener('click', () => {
   toast('이 날 체크를 모두 해제했어요', false);
 });
 
-// ---------- 처음 화면: 직업 → 준비물 추천 ----------
-let sugg = [], mine = [], job = '', asking = null;
+// ---------- 처음 화면: 이름 → 매일 챙길 준비물 고르기 ----------
+let sugg = [], mine = [];
 let samplePromise = null;
 const getSample = () => {
   if (!samplePromise) samplePromise = (window.claude && claude.use)
@@ -752,8 +754,8 @@ const getSample = () => {
   return samplePromise;
 };
 
-// 화면(씬): 1 직업 → 2 준비물 고르기 → 3 날짜·체크리스트 → 4 알람. 한 번에 하나만 보임
-const SCENES = { 1: 'setup', 2: 'pick', 3: 'card', 4: 'alarmCard', 5: 'points' };
+// 화면(씬): 1 이름 → 2 준비물 고르기 → 3 날짜·체크리스트 → 4 알람, 5 점수, 6 우리 반에 보내기. 한 번에 하나만 보임
+const SCENES = { 1: 'setup', 2: 'pick', 3: 'card', 4: 'alarmCard', 5: 'points', 6: 'classCard' };
 let scene = 0, ready = !firstRun;
 function go(n) {
   const moved = scene !== n; scene = n;
@@ -769,88 +771,32 @@ function stepsUI() {
   $('steps').querySelectorAll('button').forEach(b => {
     const n = +b.dataset.n;
     b.disabled = n === 2 ? !sugg.length && !S.items.length : n > 2 ? !(ready || (scene === 2 && mine.length)) : false;
-    b.classList.toggle('done', n < scene);
+    b.classList.toggle('done', scene < 6 && n < scene);
     if (n === scene) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
   });
 }
 function loadSaved() { // 저장된 내 목록을 고르기 화면에 불러옴
-  job = S.job; mine = S.items.map(i => i.t); sugg = mine.slice();
-  $('suggTitle').textContent = (job || '내') + ' 준비물'; $('suggNote').classList.add('hidden');
+  mine = S.items.map(i => i.t); sugg = mine.slice();
   renderPick();
 }
 $('steps').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const n = +b.dataset.n; if (n === scene) return;
-  if (asking) stopAsk();
   if (n === 1) { if (scene > 2) openSetup(); else go(1); }
-  else if (n === 2) { if (scene > 2 || !sugg.length) loadSaved(); go(2); }
+  else if (n === 2) { if (ready && (scene > 2 || !sugg.length)) loadSaved(); go(2); }
   else { if (scene === 2 && mine.length) start(); go(n); }
 });
 $('toJob').addEventListener('click', () => go(1));
 $('toAlarm').addEventListener('click', () => go(4));
 $('toList').addEventListener('click', () => go(3));
-function stopAsk() {
-  asking.abort(); asking = null;
-  $('jobBtn').disabled = false; $('status').classList.remove('loading'); $('status').textContent = '';
-}
 function openSetup() {
-  loadSaved();
-  $('jobInput').value = S.job === '중학생' ? '' : S.job; $('nameInput').value = S.name || '';
-  $('status').textContent = '';
+  if (ready) loadSaved();
+  $('nameInput').value = S.name || '';
   go(1);
   if (!ready) $('nameInput').focus();
 }
-$('examples').innerHTML = EXAMPLES.map(t => `<button type="button" data-t="${t}">${t}</button>`).join('');
-$('examples').addEventListener('click', e => {
-  const t = e.target.dataset.t; if (!t) return;
-  $('jobInput').value = t; recommend(t);
-});
-$('jobForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const t = $('jobInput').value.trim();
-  if (!t) { $('status').textContent = '직업을 적어 주세요.'; $('jobInput').focus(); return; }
-  recommend(t);
-});
-
 const clean = arr => [...new Set((Array.isArray(arr) ? arr : [])
   .filter(x => typeof x === 'string').map(x => x.trim().slice(0, 20)).filter(Boolean))].slice(0, 15);
-
-async function recommend(t) {
-  if (asking) asking.abort();
-  const ctl = asking = new AbortController();
-  job = t;
-  $('jobBtn').disabled = true;
-  $('status').textContent = `${t}에게 필요한 준비물을 찾는 중이에요`;
-  $('status').classList.add('loading');
-  let list = [], fromAI = false;
-  try {
-    const sample = await getSample();
-    if (sample && sample.json) {
-      const v = await sample.json(
-        `직업: "${t}"\n` +
-        '이 직업을 가진 사람이 매일 아침 출근(또는 등교)할 때 보편적으로 챙기는 준비물을 10~12개 골라 줘. ' +
-        '한국어 짧은 명사(예: "노트북", "사원증")로, 가장 중요한 것부터. ' +
-        '직업이 아니거나 알 수 없는 말이면 누구나 챙기는 기본 준비물을 줘. ' +
-        '설명 없이 JSON 문자열 배열만 답해. 예: ["휴대폰","지갑"]',
-        { signal: ctl.signal, modelTier: 'quick' });
-      list = clean(v && v.items ? v.items : v);
-      fromAI = list.length > 0;
-    }
-  } catch (err) {
-    if (ctl.signal.aborted) return;
-  }
-  if (ctl !== asking) return;
-  const known = BOOK.some(([keys]) => keys.some(k => t.includes(k)));
-  if (!list.length) list = fromBook(t);
-  asking = null;
-  $('jobBtn').disabled = false;
-  $('status').classList.remove('loading');
-  $('status').textContent = '';
-  $('suggNote').classList.toggle('hidden', fromAI || known);
-  sugg = list; mine = list.slice();
-  $('suggTitle').textContent = `${t}의 추천 준비물`;
-  renderPick(); go(2);
-}
 
 function renderPick() {
   $('sugg').innerHTML = sugg.map(t =>
@@ -859,13 +805,13 @@ function renderPick() {
 }
 function renderMine() {
   const inN = sugg.filter(t => mine.includes(t)).length;
-  $('pickCount').textContent = sugg.length ? `추천 ${sugg.length}개 중 ${inN}개 넣음 · ${sugg.length - inN}개 뺌` : '';
+  $('pickCount').textContent = sugg.length ? `${sugg.length}개 중 ${inN}개 골랐어요` : '';
   $('mine').innerHTML = mine.length ? mine.map(t =>
     `<button type="button" data-t="${esc(t)}" aria-label="${esc(t)} 빼기">${esc(t)} ×</button>`).join('')
     : '<span style="color:var(--soft)">아직 없어요. 위에서 고르거나 적어 주세요.</span>';
   $('mineCount').textContent = mine.length ? `(${mine.length}개)` : '';
   $('startBtn').disabled = !mine.length;
-  S.draft = { job, sugg, mine }; save(); // 고르던 준비물도 기억
+  S.draft = { sugg, mine }; save(); // 고르던 준비물도 기억
   stepsUI();
 }
 function setChip(b, on) {
@@ -915,11 +861,11 @@ $('addMine').addEventListener('submit', e => {
 $('startBtn').addEventListener('click', () => { if (mine.length) { start(); go(3); } });
 function start() {
   const old = S.items;
-  S.job = job || $('jobInput').value.trim();
+  S.job = '중학생';
   S.items = mine.map(t => old.find(i => i.t === t) || { id: uid(), t });
   delete S.draft; ready = true; render();
   wasAll = $('app').classList.contains('all');
-  toast('내 준비물 목록이 저장됐어요', false);
+  toast('저장했어요', false);
 }
 $('changeJob').addEventListener('click', openSetup);
 
@@ -933,10 +879,8 @@ $('nameInput').value = S.name || '';
 $('nameInput').addEventListener('input', e => { S.name = e.target.value.trim(); save(); });
 $('region').addEventListener('change', e => { S.region = e.target.value; save(); autoWx(); });
 $('backBtn').addEventListener('click', () => { render(); go(3); });
-$('midBtn').addEventListener('click', () => { // 중학생은 묻지 않고 바로 목록을 보여 줌
-  if (asking) stopAsk();
-  job = '중학생'; sugg = fromBook(job); mine = sugg.slice();
-  $('suggTitle').textContent = '중학생의 추천 준비물'; $('suggNote').classList.add('hidden');
+$('midBtn').addEventListener('click', () => {
+  if (ready) loadSaved(); else if (!sugg.length) { sugg = MID.slice(); mine = MID.slice(); }
   renderPick(); go(2);
 });
 
@@ -978,12 +922,15 @@ let wxBusy = false, wxMsg = '', wxPick = false, ai = { photo: false, web: false,
 function renderHello() {
   const dd = diffDays(view), day = rel(view) || longDay(view), items = dayItems(view), left = items.filter(i => !i.c).map(i => i.t);
   const near = dd === 0 || dd === 1, w = dd >= 0 ? wxFor(view) : null;
-  $('helloName').textContent = S.name ? `${S.name}님, 안녕하세요!` : '안녕하세요!';
+  $('helloName').textContent = S.name ? `${S.name}, 안녕!` : '안녕!';
   $('nameAsk').classList.toggle('hidden', !!S.name);
   $('wxLine').textContent = wxBusy ? `${S.region} 날씨와 미세먼지를 찾는 중이에요` : w ? wxText(w, day) : wxMsg || (near ? `${day} ${S.region} 날씨는 아직 몰라요.` : '');
   $('wxLine').classList.toggle('loading', wxBusy);
-  $('listLine').textContent = !items.length ? '' : !left.length ? '준비물은 다 챙겼어요.'
-    : `${dd < 0 ? '안 챙긴 준비물은 ' + left.length + '개예요.' : '준비물은 ' + josa(left.length > 4 ? left.slice(0, 3).join(', ') + ` 등 ${left.length}개` : left.join(', ')) + ' 챙겨야 해요.'}`;
+  $('listLine').textContent = !items.length ? '' : !left.length ? '다 챙겼어요!'
+    : dd < 0 ? `안 챙긴 것이 ${left.length}개 있어요.` : left.length > 4 ? `${day} 챙길 것은 ${left.length}개예요.` : `이제 ${left.join(', ')}만 챙기면 끝!`;
+  const cls = items.filter(i => i.cls), clsLeft = cls.filter(i => !i.c).map(i => i.t);
+  $('clsLine').classList.toggle('hidden', !cls.length);
+  $('clsLine').textContent = clsLeft.length ? '우리 반 준비물: ' + clsLeft.join(', ') : '우리 반 준비물은 다 챙겼어요!';
   // 날씨에 맞는 추천 (이미 목록에 있는 것은 빼고)
   const more = w ? wxItems(w).filter(([t]) => !items.some(i => i.t.includes(t))) : [];
   $('wxMore').classList.toggle('hidden', !more.length);
@@ -1144,6 +1091,8 @@ const noteDay = () => diffDays(view) > 0 ? view : nowHM() >= '12:00' ? addDays(t
 async function makeNote() {
   const text = $('noteText').value.trim();
   if (!photos.length && !text) { noteSay(ai.photo ? '사진을 고르거나 글을 적어 주세요.' : '선생님이 알려 준 글을 붙여 넣어 주세요.', true); return; }
+  const got = readCls(text); // 친구가 보낸 링크를 붙여 넣었을 때
+  if (got) { if (!got.bad) { $('noteText').value = ''; noteSay(''); showNotice(false); } takeCls(got); return; }
   if (noteCtl) noteCtl.abort();
   const ctl = noteCtl = new AbortController(), t = today();
   $('noteGo').disabled = true; $('foundBox').classList.add('hidden'); found = [];
@@ -1206,6 +1155,155 @@ $('noteAdd').addEventListener('click', () => {
     put.length ? () => { put.forEach(([k, id]) => { DAY(k).x = DAY(k).x.filter(i => i.id !== id); }); render(); } : false);
 });
 
+// ---------- 우리 반 준비물: 한 명이 적으면 링크(QR)로 반 전체가 받음 ----------
+// 준비물은 링크의 # 뒤에 들어 있어서 서버로 보내지 않음. 모양: #c=base64url([1, 날짜, 반 이름, [준비물]])
+// QR 그림을 앱 안에서 직접 만듦 (바이트 모드, 오류 복원 L, 버전 1~30). 너무 길면 null
+function qrMatrix(text) {
+  const EC = [0,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30];
+  const NB = [0,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15];
+  const raw = v => { let r = (16 * v + 128) * v + 64; if (v > 1) { const a = Math.floor(v / 7) + 2; r -= (25 * a - 10) * a - 55; if (v > 6) r -= 36; } return r >> 3; };
+  const data = new TextEncoder().encode(text);
+  let v = 1; const cap = v => raw(v) - EC[v] * NB[v];
+  while (v <= 30 && data.length + (v < 10 ? 2 : 3) > cap(v)) v++;
+  if (v > 30) return null;
+  const bits = [], push = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push(x >>> i & 1); };
+  push(4, 4); push(data.length, v < 10 ? 8 : 16); data.forEach(b => push(b, 8));
+  push(0, Math.min(4, cap(v) * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let p = 0xEC; cw.length < cap(v); p ^= 0xEC ^ 0x11) cw.push(p);
+  // 오류 복원 코드
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = z << 1 ^ (z >>> 7) * 0x11D; z ^= (y >>> i & 1) * x; } return z; };
+  const ec = EC[v], gen = Array(ec).fill(0); gen[ec - 1] = 1;
+  for (let i = 0, root = 1; i < ec; i++, root = mul(root, 2)) for (let j = 0; j < ec; j++) { gen[j] = mul(gen[j], root); if (j + 1 < ec) gen[j] ^= gen[j + 1]; }
+  const rem = d => { const r = Array(ec).fill(0); for (const b of d) { const f = b ^ r.shift(); r.push(0); gen.forEach((c, i) => r[i] ^= mul(c, f)); } return r; };
+  const nb = NB[v], total = raw(v), short = nb - total % nb, len = Math.floor(total / nb), blocks = [];
+  for (let i = 0, k = 0; i < nb; i++) { const d = cw.slice(k, k + len - ec + (i < short ? 0 : 1)); k += d.length; blocks.push([d, rem(d)]); }
+  const all = [];
+  for (let i = 0; i <= len - ec; i++) blocks.forEach(b => { if (i < b[0].length) all.push(b[0][i]); });
+  for (let i = 0; i < ec; i++) blocks.forEach(b => all.push(b[1][i]));
+  // 무늬 그리기
+  const n = v * 4 + 17, M = Array.from({ length: n }, () => Array(n).fill(0)), F = Array.from({ length: n }, () => Array(n).fill(false));
+  const set = (x, y, d) => { M[y][x] = d ? 1 : 0; F[y][x] = true; };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  for (const [cx, cy] of [[3, 3], [n - 4, 3], [3, n - 4]]) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+    const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4);
+  }
+  if (v > 1) {
+    const c = Math.floor(v / 7) + 2, step = Math.ceil((v * 4 + 4) / (c * 2 - 2)) * 2, pos = [6];
+    for (let p = n - 7; pos.length < c; p -= step) pos.splice(1, 0, p);
+    pos.forEach((x, i) => pos.forEach((y, j) => {
+      if ((!i && !j) || (!i && j === c - 1) || (i === c - 1 && !j)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }));
+  }
+  const fmtBits = m => {
+    const d = 1 << 3 | m; let r = d; for (let i = 0; i < 10; i++) r = r << 1 ^ (r >>> 9) * 0x537;
+    const b = (d << 10 | r) ^ 0x5412, g = i => b >>> i & 1;
+    for (let i = 0; i <= 5; i++) set(8, i, g(i)); set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+    for (let i = 0; i < 8; i++) set(n - 1 - i, 8, g(i));
+    for (let i = 8; i < 15; i++) set(8, n - 15 + i, g(i));
+    set(8, n - 8, 1);
+  };
+  fmtBits(0);
+  if (v > 6) { let r = v; for (let i = 0; i < 12; i++) r = r << 1 ^ (r >>> 11) * 0x1F25; const b = v << 12 | r; for (let i = 0; i < 18; i++) { const a = n - 11 + i % 3, c = Math.floor(i / 3); set(a, c, b >>> i & 1); set(c, a, b >>> i & 1); } }
+  let i = 0;
+  for (let right = n - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let k = 0; k < n; k++) for (let j = 0; j < 2; j++) {
+    const x = right - j, y = (right + 1 & 2) === 0 ? n - 1 - k : k; if (!F[y][x] && i < all.length * 8) { M[y][x] = all[i >> 3] >>> 7 - (i & 7) & 1; i++; }
+  } }
+  // 가장 읽기 쉬운 가림 무늬 고르기
+  const MASK = [(x, y) => (x + y) % 2, (x, y) => y % 2, x => x % 3, (x, y) => (x + y) % 3, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2, (x, y) => x * y % 2 + x * y % 3, (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+  const flip = m => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!F[y][x] && !MASK[m](x, y)) M[y][x] ^= 1; };
+  const score = () => {
+    let s = 0, dark = 0;
+    for (const at of [(a, b) => M[a][b], (a, b) => M[b][a]]) for (let a = 0; a < n; a++) {
+      let run = 0, last = -1, str = '';
+      for (let b = 0; b < n; b++) { const c = at(a, b); str += c; if (c === last) { run++; if (run === 5) s += 3; else if (run > 5) s++; } else { last = c; run = 1; } }
+      for (const p of ['10111010000', '00001011101']) for (let k = str.indexOf(p); k >= 0; k = str.indexOf(p, k + 1)) s += 40;
+    }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { dark += M[y][x]; if (x && y && M[y][x] === M[y - 1][x] && M[y][x] === M[y][x - 1] && M[y][x] === M[y - 1][x - 1]) s += 3; }
+    return s + Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n)) * 10;
+  };
+  let best = 0, low = Infinity;
+  for (let m = 0; m < 8; m++) { flip(m); fmtBits(m); const s = score(); if (s < low) { low = s; best = m; } flip(m); }
+  flip(best); fmtBits(best);
+  return M;
+}
+const HOME = 'https://choiyeonah-hub.github.io/junbimul/';
+const homeURL = () => !window.claude && /^https?:$/.test(location.protocol) ? location.origin + location.pathname : HOME;
+const dayName = k => (rel(k) ? rel(k) + ' ' : '') + longDay(k);
+function packCls(k, name, items) {
+  const b = new TextEncoder().encode(JSON.stringify([1, k, name, items]));
+  return homeURL() + '#c=' + btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function readCls(s) { // 링크가 아니면 null, 깨진 링크면 { bad: true }
+  const m = /#c=([\w-]*)/.exec(s || ''); if (!m) return null;
+  try {
+    const v = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+    const k = String(v[1]), items = clean(v[3]);
+    if (v[0] !== 1 || !/^\d{4}-\d\d-\d\d$/.test(k) || iso(kDate(k)) !== k || !items.length) return { bad: true };
+    return { k, name: String(v[2] || '').trim().slice(0, 12), items };
+  } catch (e) { return { bad: true }; }
+}
+function takeCls(c) { // 받은 준비물을 그날 목록 맨 위에 넣음
+  if (c.bad) { toast('링크가 잘렸어요. 다시 보내 달라고 해 주세요', false); return; }
+  const dd = diffDays(c.k);
+  if (dd < 0) { toast('이미 지난 ' + longDay(c.k) + ' 준비물이에요', false); return; }
+  if (dd > 60) { toast('날짜가 너무 먼 링크예요', false); return; }
+  if (!ready) { if (!mine.length) mine = MID.slice(); start(); } // 처음 온 친구도 바로 쓸 수 있게 기본 목록으로 시작
+  const d = DAY(c.k), had = d.cls || [], now = dayItems(c.k), put = [], fresh = c.items.filter(t => !had.includes(t) || !now.some(i => i.t === t));
+  c.items.forEach(t => { if (!now.some(i => i.t === t)) { const id = uid(); d.x.push({ id, t, a: Date.now() }); put.push(id); } });
+  d.cls = [...new Set([...had, ...c.items])];
+  go(3); setView(c.k);
+  toast(fresh.length ? `${c.name || '우리 반'} 준비물 ${c.items.length}개가 왔어요!` : '이미 받은 준비물이에요',
+    fresh.length ? () => { d.x = d.x.filter(i => !put.includes(i.id)); d.cls = had; render(); } : false);
+}
+let clsURL = '', clsCard = null;
+S.cls = Object.assign({ name: '', text: '' }, S.cls || {});
+function openCls() {
+  let k = diffDays(view) > 0 ? view : addDays(today(), 1);
+  if (diffDays(view) <= 0) while ([0, 6].includes(kDate(k).getDay())) k = addDays(k, 1); // 주말은 건너뜀
+  const days = [...new Set([...Array(22)].map((_, n) => addDays(today(), n)).concat(k))].sort();
+  $('clsDay').innerHTML = days.map(x => `<option value="${x}"${x === k ? ' selected' : ''}>${dayName(x)}</option>`).join('');
+  const x = scene === 3 && diffDays(view) > 0 ? DAY(view).x.map(i => i.t) : []; // 그날만 챙길 것을 적어 뒀으면 그대로 가져옴
+  $('clsText').value = x.length ? x.join(', ') : S.cls.text; $('clsName').value = S.cls.name;
+  $('clsDone').classList.add('hidden'); $('clsMsg').textContent = ''; go(6);
+}
+$('clsOpen1').addEventListener('click', openCls);
+$('clsOpen2').addEventListener('click', openCls);
+$('clsBack').addEventListener('click', () => { if (ready) { render(); go(3); } else go(1); });
+['clsText', 'clsName', 'clsDay'].forEach(id => $(id).addEventListener('input', () => { // 고치면 옛 QR은 숨김
+  S.cls = { name: $('clsName').value.trim(), text: $('clsText').value }; save();
+  $('clsDone').classList.add('hidden'); $('clsMsg').textContent = '';
+}));
+$('clsGo').addEventListener('click', () => {
+  const k = $('clsDay').value, name = $('clsName').value.trim(), items = splitNote($('clsText').value);
+  if (!items.length) { $('clsMsg').textContent = '준비물을 적어 주세요.'; $('clsMsg').classList.add('bad'); $('clsText').focus(); return; }
+  $('clsMsg').textContent = ''; $('clsMsg').classList.remove('bad');
+  clsURL = packCls(k, name, items); clsCard = { k, name, items };
+  $('clsHead').textContent = (name ? name + ' · ' : '') + dayName(k);
+  $('clsList').textContent = items.join(', ');
+  const M = qrMatrix(clsURL); $('clsQr').classList.toggle('hidden', !M);
+  if (M) $('clsQr').innerHTML = `<svg viewBox="-4 -4 ${M.length + 8} ${M.length + 8}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="${M.map((r, y) => r.map((c, x) => c ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`;
+  $('clsLink').classList.add('hidden'); $('clsDone').classList.remove('hidden');
+  $('clsShare').classList.toggle('hidden', !navigator.share);
+  $('clsDone').scrollIntoView({ block: 'start', behavior: 'smooth' });
+});
+const clsTalk = () => `[오늘의 준비물] ${clsCard.name ? clsCard.name + ' ' : ''}${longDay(clsCard.k)} 준비물: ${clsCard.items.join(', ')}\n${clsURL}`;
+$('clsShare').addEventListener('click', () => { navigator.share({ text: clsTalk() }).catch(e => { if (e.name !== 'AbortError') $('clsCopy').click(); }); });
+$('clsCopy').addEventListener('click', async () => {
+  const t = clsTalk();
+  try { await navigator.clipboard.writeText(t); toast('복사했어요. 반 단톡방에 붙여 넣어요', false); }
+  catch (e) { $('clsLink').value = t; $('clsLink').classList.remove('hidden'); $('clsLink').focus(); $('clsLink').select(); toast('아래 글을 길게 눌러 복사해요', false); }
+});
+$('clsMine').addEventListener('click', () => takeCls(clsCard));
+function hashCls() { // 링크로 들어왔을 때. 주소에서 지워서 새로고침해도 또 들어오지 않게 함
+  const c = readCls(location.hash); if (!c) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  takeCls(c);
+}
+window.addEventListener('hashchange', hashCls);
+
 // ---------- 점수와 부모님 화면 ----------
 // 하루에 한 번, 오늘이나 내일 준비물을 다 챙기면 10점. log: 날짜별 받은 점수, paid: 용돈 준 기록
 const GIVE = 10, NEED = 3;
@@ -1234,7 +1332,7 @@ const week = () => [-6, -5, -4, -3, -2, -1, 0, 1].map(n => addDays(today(), n)).
 let parentOpen = false; // 부모님 화면이 열려 있는지 (다른 화면으로 가면 다시 잠김)
 function ptsUI() {
   const b = balance(), n = streak();
-  $('ptTitle').textContent = S.name ? `${S.name}님의 점수` : '내 점수';
+  $('ptTitle').textContent = S.name ? `${S.name}의 점수` : '내 점수';
   $('ptBal').textContent = b + '점';
   $('ptWon').textContent = S.pt.won ? `용돈으로 ${won(worth(b))}` : '부모님이 용돈을 정하면 여기에 나와요';
   const g = S.pt.gift, more = Math.max(0, S.pt.need - b); // 선물까지 남은 점수
@@ -1852,16 +1950,17 @@ $('pal').insertAdjacentHTML('beforeend', PALS.map(([k, name, a, b]) => `<button 
 $('pal').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPal(b.dataset.p); });
 setPal(S.pal || 'mint');
 
-// 처음이면 직업 화면, 다시 열었으면 끄기 전에 보던 화면
+// 처음이면 첫 화면, 다시 열었으면 끄기 전에 보던 화면
 const last = S.scene, draft = S.draft;
 if (firstRun) openSetup();
 else { go(3); render(); wasAll = $('app').classList.contains('all'); if (last === 1) openSetup(); else if (last === 4 || last === 5) go(last); }
 if (last === 2) {
   if (draft && Array.isArray(draft.mine) && draft.sugg.length) {
-    ({ job, sugg, mine } = draft); $('jobInput').value = job;
-    $('suggTitle').textContent = (job || '내') + ' 준비물'; renderPick(); go(2);
+    ({ sugg, mine } = draft); renderPick(); go(2);
   } else if (!firstRun) { loadSaved(); go(2); }
 }
+if (last === 6) openCls();
+hashCls();
 autoWx();
 }
 </script>
