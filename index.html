@@ -764,7 +764,7 @@ function go(n) {
   stepsUI();
   if (n === 1) $('backBtn').classList.toggle('hidden', !ready);
   if (n !== 5) parentOpen = false; else ptsUI();
-  S.scene = n; save(); // 껐다 켜도 이 화면부터
+  S.scene = n; save(); // 준비물을 고르다 꺼졌는지 알려고 적어 둠
   if (moved) window.scrollTo(0, 0);
 }
 function stepsUI() {
@@ -1950,16 +1950,13 @@ $('pal').insertAdjacentHTML('beforeend', PALS.map(([k, name, a, b]) => `<button 
 $('pal').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPal(b.dataset.p); });
 setPal(S.pal || 'mint');
 
-// 처음이면 첫 화면, 다시 열었으면 끄기 전에 보던 화면
+// 처음이면 첫 화면, 다시 열었으면 언제나 체크리스트. 준비물을 고르던 중이었으면 그 화면부터
 const last = S.scene, draft = S.draft;
 if (firstRun) openSetup();
-else { go(3); render(); wasAll = $('app').classList.contains('all'); if (last === 1) openSetup(); else if (last === 4 || last === 5) go(last); }
-if (last === 2) {
-  if (draft && Array.isArray(draft.mine) && draft.sugg.length) {
-    ({ sugg, mine } = draft); renderPick(); go(2);
-  } else if (!firstRun) { loadSaved(); go(2); }
+else { go(3); render(); wasAll = $('app').classList.contains('all'); }
+if (last === 2 && draft && Array.isArray(draft.mine) && draft.sugg.length) {
+  ({ sugg, mine } = draft); renderPick(); go(2);
 }
-if (last === 6) openCls();
 hashCls();
 autoWx();
 }
