@@ -319,8 +319,7 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
       <p id="wxLine" aria-live="polite"></p>
       <p id="listLine"></p>
       <div class="hidden" id="wxMore"><p>날씨 때문에 이것도! 누르면 들어가요.</p><div class="chips" id="wxChips"></div></div>
-      <div class="btnRow"><button type="button" id="nameAsk">이름 알려 주기</button><button type="button" id="wxGo">날씨 알아보기</button><button type="button" id="wxSelf" aria-controls="wxPick">날씨 직접 고르기</button></div>
-      <div class="chips hidden" id="wxPick" role="group" aria-label="날씨 직접 고르기"></div>
+      <div class="btnRow"><button type="button" id="nameAsk">이름 알려 주기</button><button type="button" id="wxGo">날씨 알아보기</button></div>
       <p class="src" id="wxSrc"></p>
     </div>
     <div class="jobbar">
@@ -909,17 +908,16 @@ function wxItems(w) {
   if (w.sky === 'snow') { add('우산', '눈이 와요'); add('장갑', '눈이 와요'); }
   if (w.rain >= 50) add('우산', `비 올 확률이 ${Math.round(w.rain)}%예요`);
   if (dustOf(w) >= 2) add('마스크', `미세먼지가 ${GRADE[dustOf(w)]}이에요`);
-  if (w.cold || (w.tmin != null && w.tmin <= 0)) { add('장갑', '추워요'); add('목도리', '추워요'); add('핫팩', '추워요'); }
+  if (w.tmin != null && w.tmin <= 0) { add('장갑', '추워요'); add('목도리', '추워요'); add('핫팩', '추워요'); }
   else if (w.tmin != null && w.tmin <= 10) add('겉옷', '아침에 쌀쌀해요');
   else if (w.tmax != null && w.tmin != null && w.tmax - w.tmin >= 12) add('겉옷', '아침과 낮의 기온 차이가 커요');
-  if (w.hot || w.tmax >= 28) { add('물통', '더워요'); add('손선풍기', '더워요'); }
+  if (w.tmax >= 28) { add('물통', '더워요'); add('손선풍기', '더워요'); }
   return out;
 }
 const deg = n => (Math.round(n) || 0) + '°';
 function wxText(w, day) { // "오늘 서울 날씨는 맑아요. 기온은 -5°에서 1°까지예요. 미세먼지는 보통이에요."
   const p = [], g = dustOf(w);
   if (w.sky) p.push(`${day} ${S.region} 날씨는 ${SKY[w.sky]}.`);
-  else if (w.cold || w.hot) p.push(`${day} ${S.region} 날씨는 ${w.cold ? '추워요' : '더워요'}.`);
   if (w.tmin != null && w.tmax != null) p.push(`기온은 ${deg(w.tmin)}에서 ${deg(w.tmax)}까지예요.`);
   const n = [w.pm10 != null ? '미세 ' + Math.round(w.pm10) : '', w.pm25 != null ? '초미세 ' + Math.round(w.pm25) : ''].filter(Boolean).join(', ');
   if (g >= 0) p.push(`미세먼지는 ${GRADE[g]}이에요${n ? ` (${n})` : ''}.`);
@@ -928,7 +926,8 @@ function wxText(w, day) { // "오늘 서울 날씨는 맑아요. 기온은 -5°�
 const josa = t => { const n = t.charCodeAt(t.length - 1) - 0xAC00; return t + (n >= 0 && n < 11172 && n % 28 ? '을' : '를'); };
 function link(el, text, href) { const a = document.createElement('a'); a.textContent = text; a.href = href; a.target = '_blank'; a.rel = 'noopener'; el.append(a); }
 
-let wxBusy = false, wxMsg = '', wxPick = false, ai = { photo: false, web: false, max: 0 };
+let wxBusy = false, wxMsg = '', ai = { photo: false, web: false, max: 0 };
+if (S.wx && S.wx.src === 'me') delete S.wx; // 예전에 직접 고른 날씨는 지우고 새로 찾음
 function renderHello() {
   const dd = diffDays(view), day = rel(view) || longDay(view), items = dayItems(view), left = items.filter(i => !i.c).map(i => i.t);
   const near = dd === 0 || dd === 1, w = dd >= 0 ? wxFor(view) : null;
@@ -946,24 +945,17 @@ function renderHello() {
   $('wxMore').classList.toggle('hidden', !more.length);
   $('wxChips').innerHTML = more.map(([t, why]) => `<button type="button" data-t="${t}">+ ${t}<small>${why}</small></button>`).join('');
   $('wxGo').classList.toggle('hidden', !near || wxBusy || !(ai.web || !window.claude) || (!!w && S.wx.src === 'meteo'));
-  $('wxGo').textContent = w ? '다시 알아보기' : '날씨 알아보기';
-  $('wxSelf').classList.toggle('hidden', !near || wxBusy);
-  $('wxSelf').setAttribute('aria-expanded', wxPick);
-  $('wxPick').classList.toggle('hidden', !(near && wxPick));
-  $('wxPick').querySelectorAll('button').forEach(b => {
-    const k = b.dataset.w;
-    b.setAttribute('aria-pressed', !!(w && S.wx.src === 'me' && (k === w.sky || (k === 'cold' && w.cold) || (k === 'hot' && w.hot) || (k === 'dust' && w.dust === 2))));
-  });
+  $('wxGo').textContent = w || wxMsg ? '다시 알아보기' : '날씨 알아보기';
   const src = $('wxSrc'); src.textContent = '';
   if (!w) return;
   if (S.wx.src === 'meteo') link(src, '날씨 자료: Open-Meteo', 'https://open-meteo.com/');
-  else if (S.wx.src === 'web') {
+  else {
     const d = new Date(S.wx.at); src.append(`AI가 ${fmt(pad(d.getHours()) + ':' + pad(d.getMinutes()))}에 인터넷에서 찾았어요. `);
     (S.wx.links || []).forEach((u, i) => { if (i) src.append(' · '); link(src, new URL(u).hostname, u); });
-  } else src.textContent = '직접 고른 날씨예요.';
+  }
 }
 
-// 1) 인터넷용 앱: Open-Meteo에서 바로 받음  2) Claude 안: 밖으로 연결할 수 없어서 AI가 검색함  3) 둘 다 안 되면 직접 고르기
+// 1) 인터넷용 앱: Open-Meteo에서 바로 받음  2) Claude 안: 밖으로 연결할 수 없어서 AI가 검색함
 async function getJSON(u) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
   try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw r.status; return await r.json(); } finally { clearTimeout(t); }
@@ -1009,9 +1001,8 @@ async function loadWx() {
     const r = window.claude ? await wxWeb(region) : await wxMeteo(region);
     if (region === S.region) S.wx = { ...r, region, at: Date.now() };
   } catch (e) {
-    wxMsg = e && e.code === 'not_granted' ? 'AI 사용을 허락하지 않아서 날씨를 못 찾았어요. 직접 골라 주세요.'
-      : e && e.code === 'rate_limited' ? 'AI를 너무 많이 써서 잠깐 쉬어야 해요. 날씨를 직접 골라 주세요.' : '날씨를 못 찾았어요. 직접 골라 주세요.';
-    wxPick = true;
+    wxMsg = e && e.code === 'not_granted' ? 'AI 사용을 허락하지 않아서 날씨를 못 찾았어요.'
+      : e && e.code === 'rate_limited' ? 'AI를 너무 많이 써서 잠깐 쉬어야 해요. 조금 뒤에 다시 눌러 주세요.' : '날씨를 못 찾았어요. 인터넷을 확인하고 다시 눌러 주세요.';
   }
   wxBusy = false; save(); renderHello();
   if (region !== S.region) autoWx();
@@ -1019,22 +1010,9 @@ async function loadWx() {
 // 인터넷용 앱만 저절로 새로 받음. Claude 안에서는 AI 사용량이 들어서 버튼을 눌렀을 때만 찾음
 function autoWx() {
   wxMsg = '';
-  if (!window.claude && (!wxFor(today()) || (S.wx.src !== 'me' && Date.now() - S.wx.at > 3 * 3600000))) loadWx(); else renderHello();
+  if (!window.claude && (!wxFor(today()) || Date.now() - S.wx.at > 3 * 3600000)) loadWx(); else renderHello();
 }
 $('wxGo').addEventListener('click', loadWx);
-$('wxSelf').addEventListener('click', () => { wxPick = !wxPick; renderHello(); });
-$('wxPick').innerHTML = [['sun', '맑음'], ['gray', '흐림'], ['rain', '비'], ['snow', '눈'], ['cold', '추움'], ['hot', '더움'], ['dust', '미세먼지 나쁨']].map(([k, t]) => `<button type="button" data-w="${k}" aria-pressed="false">${t}</button>`).join('');
-$('wxPick').addEventListener('click', e => {
-  const k = e.target.dataset.w; if (!k) return;
-  if (!S.wx || S.wx.src !== 'me' || S.wx.region !== S.region) S.wx = { src: 'me', region: S.region, d: {} };
-  const w = S.wx.d[view] || (S.wx.d[view] = {}); S.wx.at = Date.now(); wxMsg = '';
-  if (k === 'cold') { w.cold = !w.cold; w.hot = false; }
-  else if (k === 'hot') { w.hot = !w.hot; w.cold = false; }
-  else if (k === 'dust') { if (w.dust === 2) delete w.dust; else w.dust = 2; }
-  else w.sky = w.sky === k ? null : k;
-  if (!w.sky && !w.cold && !w.hot && w.dust == null) delete S.wx.d[view];
-  save(); renderHello();
-});
 $('wxChips').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const t = b.dataset.t, k = view, id = uid(); DAY(k).x.push({ id, t, a: Date.now() }); render();
