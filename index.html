@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘의 준비물</title>
-<meta name="description" content="중학생이 날씨와 미세먼지에 맞춰 준비물을 챙기고 점수를 모으는 앱">
+<meta name="description" content="중학생이 날씨와 미세먼지에 맞춰 준비물을 챙기고 포인트를 모으는 앱">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon/icon-192.png">
 <link rel="apple-touch-icon" href="icon/icon-180.png">
@@ -239,11 +239,12 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
 .status.bad{color:var(--acc)}
 #foundList input:checked+span{text-decoration:none;color:inherit}#foundList span{overflow-wrap:anywhere}
 #foundList select{min-height:44px;font:600 15px "Gothic A1",sans-serif;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 6px}
-.jobEnd{display:flex;gap:8px;flex:none}
+.jobEnd{display:flex;gap:8px;flex:none;margin-left:auto}:has(>.jobEnd){flex-wrap:wrap}:has(>.jobEnd)>:first-child{white-space:nowrap}
 .badge{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--line);color:var(--ink);font:400 17px Jua,sans-serif;cursor:pointer;white-space:nowrap}
 #points h2{font:400 24px/1.2 Jua,sans-serif;margin:0}
 #points h3{font:400 20px Jua,sans-serif;margin:24px 0 4px;padding-top:18px;border-top:1px solid var(--line)}
 #ptBal{font:400 clamp(56px,18vw,84px)/1.1 Jua,sans-serif;color:var(--ok);display:block;margin-top:6px}
+#ptBal small{font-size:.5em;margin-left:.12em}
 #ptWon{font-weight:800;font-size:18px;margin:0}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0;text-align:center}
 .week b{display:block;font-size:13px;color:var(--soft)}
@@ -260,7 +261,7 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
 .conf i.b{top:45%;left:50%;animation:burst 1.5s cubic-bezier(.15,.7,.4,1) forwards}
 .conf i.r{border-radius:50%;height:10px}
 @keyframes burst{55%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
-.plus{position:absolute;left:50%;top:38%;font:400 64px/1 Jua,sans-serif;color:#fff;background:var(--ok);padding:14px 26px 10px;border-radius:24px;transform:translateX(-50%);white-space:nowrap;animation:plus 2.4s ease-out forwards}
+.plus{position:absolute;left:50%;top:38%;font:400 clamp(40px,13vw,64px)/1 Jua,sans-serif;color:#fff;background:var(--ok);padding:14px 26px 10px;border-radius:24px;transform:translateX(-50%);white-space:nowrap;animation:plus 2.4s ease-out forwards}
 @keyframes plus{0%{transform:translateX(-50%) scale(.4);opacity:0}15%{transform:translateX(-50%) scale(1.1);opacity:1}25%,75%{transform:translateX(-50%);opacity:1}to{transform:translate(-50%,-60px);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf i{display:none}}
 </style>
@@ -281,7 +282,7 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
   </header>
   <div class="pal" id="pal" role="group" aria-label="화면 색감"><span>색감</span></div>
 
-  <nav class="steps" id="steps" aria-label="화면 이동"><button type="button" data-n="1">시작</button><button type="button" data-n="2">준비물</button><button type="button" data-n="3">체크</button><button type="button" data-n="4">알람</button><button type="button" data-n="5">점수</button></nav>
+  <nav class="steps" id="steps" aria-label="화면 이동"><button type="button" data-n="1">시작</button><button type="button" data-n="2">준비물</button><button type="button" data-n="3">체크</button><button type="button" data-n="4">알람</button><button type="button" data-n="5">포인트</button></nav>
 
   <div id="clsWait" class="hidden" aria-live="polite"><p><b id="clsWaitList"></b><span id="clsWaitHow"></span></p><button type="button" id="clsWaitNo" aria-label="반 준비물 넣지 않기">빼기</button></div>
   <section class="card setup hidden" id="setup">
@@ -341,7 +342,7 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
         <h3>사진으로 넣기</h3>
         <label class="btn ghost file">사진 고르기<input type="file" id="noteFile" accept="image/*" multiple aria-label="선생님이 알려 준 준비물 사진"></label>
         <div id="thumbs"></div>
-        <p class="hint" style="margin-bottom:14px">칠판이나 알림장 사진을 올리면 AI가 목록을 만들어요. 사진은 AI(Claude)에게 보내고 저장하지 않아요. 얼굴이나 이름이 나온 사진은 올리지 마세요.</p>
+        <p class="hint" id="photoHint" style="margin-bottom:14px">칠판이나 알림장 사진을 올리면 AI가 목록을 만들어요. 사진은 AI(Claude)에게 보내고 저장하지 않아요. 얼굴이나 이름이 나온 사진은 올리지 마세요.</p>
       </div>
       <p class="hint hidden" id="noPhoto" style="margin:0 0 10px">알림장 글이나 친구가 보낸 링크를 붙여 넣어요. 사진은 여기서 못 읽어요.</p>
       <label><b>글로 넣기</b><textarea class="fld" id="noteText" maxlength="3000" placeholder="예: 내일 준비물: 리코더, 색연필, 가위"></textarea></label>
@@ -452,7 +453,7 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
     <h2 id="ptTitle"></h2>
     <b id="ptBal"></b>
     <p id="ptWon"></p>
-    <p class="hint" style="margin-top:4px">오늘이나 내일 것을 다 챙기면 10점! 하루에 한 번이에요.</p>
+    <p class="hint" style="margin-top:4px">오늘이나 내일 것을 다 챙기면 10포인트! 하루에 한 번이에요.</p>
     <div class="week" id="ptWeek"></div>
     <p id="ptStreak" style="font-weight:700;margin:0 0 12px"></p>
     <div class="hidden" id="giftBox"><b id="giftName"></b><p id="giftLeft"></p><div class="bar"><i id="giftBar"></i></div></div>
@@ -470,12 +471,12 @@ textarea.fld{padding:12px 14px;min-height:96px;resize:vertical}
       <p style="margin:0 0 8px">자녀가 준비물을 다 챙긴 날마다 줄 용돈을 정해 주세요.</p>
       <label class="wonRow">하루에<input class="fld" id="wonInput" type="number" inputmode="numeric" min="0" max="100000" step="100" placeholder="예: 500">원</label>
       <button class="btn wide" id="payBtn" type="button"></button>
-      <p class="hint">이 앱은 돈을 보내지 않아요. 용돈을 직접 주신 다음에 눌러 주세요. 누르면 점수가 0점이 되고 기록이 남아요.</p>
+      <p class="hint">이 앱은 돈을 보내지 않아요. 용돈을 직접 주신 다음에 눌러 주세요. 누르면 포인트가 0이 되고 기록이 남아요.</p>
       <h3 style="font-size:18px">선물로 주기</h3>
       <label>선물 이름<input class="fld" id="giftInput" maxlength="20" placeholder="예: 치킨" autocomplete="off"></label>
-      <label class="wonRow" style="margin-top:8px">필요한 점수<input class="fld" id="needInput" type="number" inputmode="numeric" min="10" max="10000" step="10">점</label>
+      <label class="wonRow" style="margin-top:8px">필요한 포인트<input class="fld" id="needInput" type="number" inputmode="numeric" min="10" max="10000" step="10">포인트</label>
       <button class="btn wide" id="giftBtn" type="button"></button>
-      <p class="hint">선물을 직접 주신 다음에 눌러 주세요. 필요한 점수만큼만 줄어들어요.</p>
+      <p class="hint">선물을 직접 주신 다음에 눌러 주세요. 필요한 포인트만큼만 줄어들어요.</p>
       <ul id="ptLog" style="margin-top:12px"></ul>
       <button class="btn ghost wide" id="lockBtn" type="button">부모님 화면 잠그기</button>
     </div>
@@ -589,7 +590,7 @@ function render(fromClick) {
   $('app').classList.toggle('all', all);
   if (all && !wasAll && fromClick) celebrate(award(view));
   $('cheerSub').textContent = cheerText(view);
-  $('ptBadge').textContent = balance() + '점'; $('ptBadge').setAttribute('aria-label', '모은 점수 ' + balance() + '점, 점수 화면 열기');
+  $('ptBadge').textContent = balance() + '포인트'; $('ptBadge').setAttribute('aria-label', '모은 포인트 ' + balance() + '포인트, 포인트 화면 열기');
   renderHello();
   wasAll = all;
   S.view = { k: view, d: today() };
@@ -683,11 +684,11 @@ function celebrate(got) {
   const cols = ['#ff5a36', '#1e8a5a', '#3b6cff', '#ffd23f', '#ff9ad5'];
   $('conf').innerHTML = Array.from({ length: 60 }, (_, k) =>
     `<i style="left:${Math.random() * 100}%;background:${cols[k % 5]};animation-delay:${Math.random() * .5}s"></i>`).join('');
-  // 가운데에서 펑 터지는 조각 + 받은 점수
+  // 가운데에서 펑 터지는 조각 + 받은 포인트
   $('conf').innerHTML += Array.from({ length: 90 }, (_, k) => {
     const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * Math.min(420, innerWidth * .6);
     return `<i class="b${k % 3 ? '' : ' r'}" style="--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;--r:${Math.random() * 900 - 450}deg;background:${cols[k % 5]}"></i>`;
-  }).join('') + (got ? `<b class="plus">+${got}점</b>` : '');
+  }).join('') + (got ? `<b class="plus">+${got}포인트</b>` : '');
   clearTimeout(confT); confT = setTimeout(() => $('conf').innerHTML = '', 2600);
   try { applause(); } catch (e) {}
 }
@@ -755,7 +756,7 @@ const getSample = () => {
   return samplePromise;
 };
 
-// 화면(씬): 1 이름 → 2 준비물 고르기 → 3 날짜·체크리스트 → 4 알람, 5 점수, 6 우리 반에 보내기. 한 번에 하나만 보임
+// 화면(씬): 1 이름 → 2 준비물 고르기 → 3 날짜·체크리스트 → 4 알람, 5 포인트, 6 우리 반에 보내기. 한 번에 하나만 보임
 const SCENES = { 1: 'setup', 2: 'pick', 3: 'card', 4: 'alarmCard', 5: 'points', 6: 'classCard' };
 let scene = 0, ready = !firstRun;
 function go(n) {
@@ -1055,11 +1056,86 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWd(); }
 
 // ---------- 선생님이 알려 준 준비물: 사진이나 글 → 목록 ----------
 let photos = [], found = [], noteCtl = null;
+// 사진 읽기 (인터넷용 앱): 글자 읽는 프로그램(Tesseract)을 받아서 휴대폰 안에서 읽음. 사진은 밖으로 보내지 않음
+const OCR = !window.claude, CDN = 'https://cdn.jsdelivr.net/npm/';
+const VOC = '준비물 알림장 리코더 색연필 사인펜 크레파스 물감 연필 볼펜 지우개 가위 색종이 도화지 스케치북 체육복 실내화 교과서 공책 필통 연습장 보고서 숙제 수학 과학 영어 국어 사회 음악 미술 체육 익힘책 실험 시험 가정통신문 부모님 확인 탬버린 멜로디언 단소 줄넘기 물통 도시락 돋보기 컴퍼스 각도기 삼각자 신청서 동의서 프린트 학생증 앞치마 마스크 휴지 물티슈 테이프 파일 독후감 일기장 가져오기 풀기'.split(' ');
+function nearWord(w) { // "색연핑"처럼 한두 획만 틀린 말은 흔한 준비물 이름으로 고침
+  if (VOC.includes(w)) return w;
+  const a = w.normalize('NFD'); let best = w, low = w.length > 3 ? 4 : w.length;
+  for (const v of VOC) {
+    if (v.length !== w.length) continue;
+    const b = v.normalize('NFD'); let d = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(n[j - 1] + 1, d[j] + 1, d[j - 1] + (a[i - 1] !== b[j - 1])); d = n; }
+    if (d[b.length] < low) { low = d[b.length]; best = v; }
+  }
+  return best;
+}
+function ocrText(data) { // 흐릿하게 읽은 줄, 제목, 날짜만 있는 줄은 버림
+  const L = (data.blocks || []).flatMap(b => b.paragraphs).flatMap(p => p.lines);
+  return L.filter(l => l.confidence >= 30).map(l => l.text.replace(/[|`~_\\]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[가-힣]{2,}/g, nearWord))
+    .filter(t => /[가-힣]{2}/.test(t) && !/^.{0,18}알림장$/.test(t) && !/^[\d\s년월일.\/()요화수목금토]+(알림장)?$/.test(t)).join('\n');
+}
+async function photoInk(file, size) { // 사진 → 흰 바탕에 검은 글씨. 그늘을 없애고, 칠판처럼 어두우면 뒤집음
+  const im = new Image(), url = URL.createObjectURL(file);
+  try { im.src = url; await im.decode(); } finally { URL.revokeObjectURL(url); }
+  const z = Math.min(2, size / Math.max(im.naturalWidth, im.naturalHeight)), W = Math.max(1, Math.round(im.naturalWidth * z)), H = Math.max(1, Math.round(im.naturalHeight * z));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H), p = d.data, g = new Float32Array(W * H); let sum = 0;
+  for (let i = 0; i < g.length; i++) sum += g[i] = p[i * 4] * .3 + p[i * 4 + 1] * .59 + p[i * 4 + 2] * .11;
+  if (sum / g.length < 110) for (let i = 0; i < g.length; i++) g[i] = 255 - g[i];
+  const I = new Float64Array((W + 1) * (H + 1)), R = Math.round(Math.max(W, H) / 20); // 둘레의 평균 밝기와 견줌
+  for (let y = 0; y < H; y++) { let r = 0; for (let k = 0; k < W; k++) { r += g[y * W + k]; I[(y + 1) * (W + 1) + k + 1] = I[y * (W + 1) + k + 1] + r; } }
+  for (let y = 0; y < H; y++) {
+    const a = Math.max(0, y - R), b = Math.min(H, y + R + 1);
+    for (let k = 0; k < W; k++) {
+      const l = Math.max(0, k - R), r = Math.min(W, k + R + 1), m = (I[b * (W + 1) + r] - I[a * (W + 1) + r] - I[b * (W + 1) + l] + I[a * (W + 1) + l]) / ((b - a) * (r - l)), i = (y * W + k) * 4;
+      p[i] = p[i + 1] = p[i + 2] = Math.max(0, Math.min(255, 255 - (m - g[y * W + k] - 8) * 2)); p[i + 3] = 255;
+    }
+  }
+  x.putImageData(d, 0, 0); return c;
+}
+let ocrLib = null, ocrRun = 0;
+const ocrLoad = () => ocrLib || (ocrLib = new Promise((ok, no) => {
+  const s = document.createElement('script'); s.src = CDN + 'tesseract.js@7.0.0/dist/tesseract.min.js'; s.integrity = 'sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM'; s.crossOrigin = 'anonymous';
+  s.onload = ok; s.onerror = () => { ocrLib = null; s.remove(); no({ code: 'net' }); }; document.head.append(s);
+}));
+async function readPhotos(files) {
+  const run = ++ocrRun; let w = null, timer;
+  const say = t => { if (run === ocrRun) noteSay(t, false, true); };
+  $('noteGo').disabled = true; $('foundBox').classList.add('hidden'); say('글자 읽을 준비를 하고 있어요. 처음에는 조금 걸려요');
+  try {
+    const open = ocrLoad().then(() => Tesseract.createWorker('kor', 1, { workerPath: CDN + 'tesseract.js@7.0.0/dist/worker.min.js', corePath: CDN + 'tesseract.js-core@7.0.0', langPath: CDN + '@tesseract.js-data/kor/4.0.0_best_int', errorHandler: () => {} }));
+    w = await Promise.race([open, new Promise((_, no) => { timer = setTimeout(() => { open.then(x => x.terminate(), () => {}); no({ code: 'net' }); }, 60000); })]).catch(e => { throw e && e.code ? e : { code: 'net' }; });
+    await w.setParameters({ tessedit_pageseg_mode: '6' });
+    const out = []; let low = 100;
+    for (let i = 0; i < files.length; i++) {
+      if (run !== ocrRun) return;
+      say(`사진${files.length > 1 ? ` ${i + 1}/${files.length}` : ''}에서 글자를 읽고 있어요`);
+      let best = null; // 큰 글씨는 작게, 작은 글씨는 크게 봐야 잘 읽혀서 둘 중 더 또렷하게 읽은 쪽을 씀
+      for (const size of [900, 1700]) {
+        const d = (await w.recognize(await photoInk(files[i], size), {}, { text: true, blocks: true })).data;
+        if (!best || d.confidence > best.confidence) best = d;
+        if (best.confidence >= 91) break;
+      }
+      const t = ocrText(best); if (t) { out.push(t); low = Math.min(low, best.confidence); }
+    }
+    if (run !== ocrRun) return;
+    if (!out.length) { noteSay('글자를 못 읽었어요. 밝은 곳에서 글자가 크게 나오게 다시 찍거나, 아래에 적어 주세요.', true); return; }
+    $('noteText').value = [$('noteText').value.trim(), ...out].filter(Boolean).join('\n').slice(0, 3000);
+    $('noteText').style.height = 'auto'; $('noteText').style.height = Math.min(320, $('noteText').scrollHeight + 4) + 'px';
+    noteSay(low < 88 ? '글씨가 또렷하지 않아서 틀리거나 빠진 것이 있을 수 있어요. 사진과 비교해서 고친 다음 "목록 만들기"를 눌러 주세요.' : '다 읽었어요! 사진과 비교해서 틀린 글자를 고친 다음 "목록 만들기"를 눌러 주세요.');
+    $('noteText').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } catch (e) {
+    if (run === ocrRun) noteSay(e && e.code === 'net' ? '사진을 읽으려면 인터넷이 필요해요. 인터넷을 확인하고 사진을 다시 골라 주세요.' : '이 사진은 읽을 수 없어요. 다른 사진을 골라 주세요.', true);
+  } finally { clearTimeout(timer); if (w) w.terminate(); if (run === ocrRun) $('noteGo').disabled = false; }
+}
 getSample().then(async s => {
   const lim = s && s.limits ? await s.limits().catch(() => null) : null, im = lim && lim.images;
   ai = { photo: !!im, web: !!(lim && lim.webSearch), max: im ? Math.min(3, im.maxCount || 1) : 0 };
   if (im && im.mediaTypes) $('noteFile').accept = im.mediaTypes.join(',');
-  $('photoBox').classList.toggle('hidden', !ai.photo); $('noPhoto').classList.toggle('hidden', ai.photo);
+  $('photoBox').classList.toggle('hidden', !ai.photo && !OCR); $('noPhoto').classList.toggle('hidden', ai.photo || OCR);
+  if (OCR) $('photoHint').textContent = '알림장이나 안내문의 글자를 읽어요. 사진은 이 기기 안에서만 읽고 밖으로 보내지 않아요. 손글씨는 틀릴 수 있으니 꼭 확인해 주세요.';
   renderHello();
 });
 function noteSay(t, err, busy) { $('noteMsg').textContent = t; $('noteMsg').classList.toggle('bad', !!err); $('noteMsg').classList.toggle('loading', !!busy); }
@@ -1070,15 +1146,17 @@ function thumbs() {
   photos.forEach(f => { const i = new Image(); i.src = URL.createObjectURL(f); i.alt = '고른 사진'; $('thumbs').append(i); });
 }
 $('noteFile').addEventListener('change', e => {
-  photos = [...e.target.files].filter(f => f.type.startsWith('image/')).slice(0, ai.max); thumbs();
+  photos = [...e.target.files].filter(f => f.type.startsWith('image/')).slice(0, ai.photo ? ai.max : 3); thumbs();
+  if (OCR) { e.target.value = ''; if (photos.length) readPhotos(photos); return; }
   noteSay(photos.length ? `사진 ${photos.length}장을 골랐어요. "목록 만들기"를 눌러 주세요.` : '');
 });
 // AI 없이 글을 나누기: 줄·쉼표로 나누고 "준비물:" 같은 앞말과 번호를 뗌
 const splitNote = t => clean(t.split(/[\n,，、;·•]+/).map(x => x.replace(/^[\s\-*※▶●○■□✓]*(\d+[.)]\s*)?/, '').replace(/^.*?(준비물|챙길 것|가져올 것)\s*[:：은는]?\s*/, '').replace(/\s*(가져오기|챙기기|준비하기|지참|가져오세요|챙겨오세요|챙겨 오세요)[.!]*$/, '')));
 const noteDay = () => diffDays(view) > 0 ? view : nowHM() >= '12:00' ? addDays(today(), 1) : today();
+const pics = () => photos;
 async function makeNote() {
-  const text = $('noteText').value.trim();
-  if (!photos.length && !text) { noteSay(ai.photo ? '사진을 고르거나 글을 적어 주세요.' : '선생님이 알려 준 글을 붙여 넣어 주세요.', true); return; }
+  const text = $('noteText').value.trim(), photos = OCR ? [] : pics();
+  if (!photos.length && !text) { noteSay(ai.photo || OCR ? '사진을 고르거나 글을 적어 주세요.' : '선생님이 알려 준 글을 붙여 넣어 주세요.', true); return; }
   const got = readCls(text); // 친구가 보낸 링크를 붙여 넣었을 때
   if (got) { if (!got.bad) { $('noteText').value = ''; noteSay(''); showNotice(false); } takeCls(got); return; }
   if (noteCtl) noteCtl.abort();
@@ -1136,7 +1214,7 @@ $('noteAdd').addEventListener('click', () => {
     const id = uid(); DAY(f.k).x.push({ id, t: f.t, a: Date.now() }); put.push([f.k, id]);
   });
   const same = on.length - put.length;
-  found = []; photos = []; thumbs(); $('noteFile').value = ''; $('noteText').value = ''; noteSay('');
+  found = []; photos = []; thumbs(); $('noteFile').value = ''; $('noteText').value = ''; $('noteText').style.height = ''; noteSay('');
   $('foundBox').classList.add('hidden'); showNotice(false);
   if (days.length && !days.includes(view)) setView(days[0]); else render();
   toast(put.length ? `${put.length}개를 넣었어요${same ? ` (${same}개는 이미 있어요)` : ''}` : '모두 이미 목록에 있어요',
@@ -1296,22 +1374,22 @@ function hashCls() { // 링크로 들어왔을 때. 주소에서 지워서 새�
 }
 window.addEventListener('hashchange', hashCls);
 
-// ---------- 점수와 부모님 화면 ----------
-// 하루에 한 번, 오늘이나 내일 준비물을 다 챙기면 10점. log: 날짜별 받은 점수, paid: 용돈 준 기록
+// ---------- 포인트와 부모님 화면 ----------
+// 하루에 한 번, 오늘이나 내일 준비물을 다 챙기면 10포인트. log: 날짜별 받은 포인트, paid: 용돈 준 기록
 const GIVE = 10, NEED = 3;
-S.pt = Object.assign({ log: {}, paid: [], won: 0, pin: '', gift: '', need: 100 }, S.pt || {}); // gift: 부모님이 정한 선물, need: 선물에 필요한 점수
+S.pt = Object.assign({ log: {}, paid: [], won: 0, pin: '', gift: '', need: 100 }, S.pt || {}); // gift: 부모님이 정한 선물, need: 선물에 필요한 포인트
 const won = n => n.toLocaleString('ko-KR') + '원';
 const balance = () => Object.values(S.pt.log).reduce((a, b) => a + b, 0) - S.pt.paid.reduce((a, b) => a + b.p, 0);
 const worth = p => Math.round(p / GIVE * S.pt.won);
-function award(k) { // 새로 받은 점수
+function award(k) { // 새로 받은 포인트
   const dd = diffDays(k);
   if (S.pt.log[k] || dd < 0 || dd > 1 || dayItems(k).length < NEED) return 0;
   return S.pt.log[k] = GIVE;
 }
 function cheerText(k) {
   const dd = diffDays(k);
-  return S.pt.log[k] ? `${S.pt.log[k]}점을 받았어요 · 모은 점수 ${balance()}점` : dd < 0 ? '지난 날은 점수가 없어요. 오늘 것을 챙겨 보세요.'
-    : dd > 1 ? '점수는 오늘과 내일 준비물에만 줘요.' : `점수는 준비물이 ${NEED}개 이상일 때 받아요.`;
+  return S.pt.log[k] ? `${S.pt.log[k]}포인트를 받았어요 · 모은 포인트 ${balance()}포인트` : dd < 0 ? '지난 날은 포인트가 없어요. 오늘 것을 챙겨 보세요.'
+    : dd > 1 ? '포인트는 오늘과 내일 준비물에만 줘요.' : `포인트는 준비물이 ${NEED}개 이상일 때 받아요.`;
 }
 function streak() { // 오늘(또는 어제)까지 며칠 이어서 챙겼는지
   let k = addDays(today(), 1), n = 0;
@@ -1324,16 +1402,16 @@ const week = () => [-6, -5, -4, -3, -2, -1, 0, 1].map(n => addDays(today(), n)).
 let parentOpen = false; // 부모님 화면이 열려 있는지 (다른 화면으로 가면 다시 잠김)
 function ptsUI() {
   const b = balance(), n = streak();
-  $('ptTitle').textContent = S.name ? `${S.name}의 점수` : '내 점수';
-  $('ptBal').textContent = b + '점';
+  $('ptTitle').textContent = S.name ? `${S.name}의 포인트` : '내 포인트';
+  $('ptBal').innerHTML = `${b}<small>포인트</small>`;
   $('ptWon').textContent = S.pt.won ? `용돈으로 ${won(worth(b))}` : '부모님이 용돈을 정하면 여기에 나와요';
-  const g = S.pt.gift, more = Math.max(0, S.pt.need - b); // 선물까지 남은 점수
+  const g = S.pt.gift, more = Math.max(0, S.pt.need - b); // 선물까지 남은 포인트
   $('giftBox').classList.toggle('hidden', !g);
   $('giftName').textContent = g ? `선물: ${g}` : '';
-  $('giftLeft').textContent = more ? `${more}점 더 모으면 받을 수 있어요 (${b} / ${S.pt.need}점)` : '점수를 다 모았어요! 부모님께 보여 드리세요.';
+  $('giftLeft').textContent = more ? `${more}포인트 더 모으면 받을 수 있어요 (${b} / ${S.pt.need}포인트)` : '포인트를 다 모았어요! 부모님께 보여 드리세요.';
   $('giftBar').style.width = Math.min(100, b / S.pt.need * 100) + '%';
-  $('ptStreak').textContent = n ? `${n}일 연속으로 다 챙겼어요!` : '오늘 준비물을 다 챙기고 점수를 받아 보세요.';
-  $('ptWeek').innerHTML = week().map(k => `<div class="${S.pt.log[k] ? 'on' : ''}"><b>${k === today() ? '오늘' : WD[kDate(k).getDay()]}</b><i role="img" aria-label="${longDay(k)} ${S.pt.log[k] ? '다 챙김' : '점수 없음'}">${S.pt.log[k] ? '✓' : '·'}</i></div>`).join('');
+  $('ptStreak').textContent = n ? `${n}일 연속으로 다 챙겼어요!` : '오늘 준비물을 다 챙기고 포인트를 받아 보세요.';
+  $('ptWeek').innerHTML = week().map(k => `<div class="${S.pt.log[k] ? 'on' : ''}"><b>${k === today() ? '오늘' : WD[kDate(k).getDay()]}</b><i role="img" aria-label="${longDay(k)} ${S.pt.log[k] ? '다 챙김' : '포인트 없음'}">${S.pt.log[k] ? '✓' : '·'}</i></div>`).join('');
   $('pinForm').classList.toggle('hidden', parentOpen); $('parent').classList.toggle('hidden', !parentOpen);
   $('pinSay').textContent = S.pt.pin ? '부모님 비밀번호 4자리를 넣어 주세요.' : '부모님이 쓸 비밀번호 4자리를 정해 주세요. 자녀에게는 알려 주지 마세요.';
   $('pinGo').textContent = S.pt.pin ? '열기' : '정하기'; $('pinForgot').classList.toggle('hidden', !S.pt.pin);
@@ -1342,10 +1420,10 @@ function ptsUI() {
   if (document.activeElement !== $('giftInput')) $('giftInput').value = g;
   if (document.activeElement !== $('needInput')) $('needInput').value = S.pt.need;
   $('giftBtn').disabled = !g || !!more;
-  $('giftBtn').textContent = !g ? '먼저 선물을 정해 주세요' : more ? `선물까지 ${more}점 남았어요` : '선물 줬어요';
+  $('giftBtn').textContent = !g ? '먼저 선물을 정해 주세요' : more ? `선물까지 ${more}포인트 남았어요` : '선물 줬어요';
   $('payBtn').disabled = !b || !S.pt.won;
-  $('payBtn').textContent = !S.pt.won ? '먼저 용돈을 정해 주세요' : !b ? '아직 줄 점수가 없어요' : `${won(worth(b))} 줬어요`;
-  const rows = [...Object.entries(S.pt.log).map(([k, p]) => [k, '다 챙김', '+' + p + '점']), ...S.pt.paid.map(x => [x.k, x.memo || `용돈 ${won(x.w)}`, x.p ? '-' + x.p + '점' : ''])]
+  $('payBtn').textContent = !S.pt.won ? '먼저 용돈을 정해 주세요' : !b ? '아직 줄 포인트가 없어요' : `${won(worth(b))} 줬어요`;
+  const rows = [...Object.entries(S.pt.log).map(([k, p]) => [k, '다 챙김', '+' + p + '포인트']), ...S.pt.paid.map(x => [x.k, x.memo || `용돈 ${won(x.w)}`, x.p ? '-' + x.p + '포인트' : ''])]
     .sort((x, y) => y[0].localeCompare(x[0])).slice(0, 30);
   $('ptLog').innerHTML = rows.length ? rows.map(([k, t, p]) => `<li><span>${longDay(k)}</span><b>${esc(t)}</b><em>${p}</em></li>`).join('') : '<li><span>아직 기록이 없어요</span></li>';
 }
@@ -1379,7 +1457,7 @@ $('giftBtn').addEventListener('click', () => {
 $('lockBtn').addEventListener('click', () => { parentOpen = false; ptsUI(); });
 $('ptShare').addEventListener('click', async () => {
   const days = week().filter(k => S.pt.log[k]), b = balance();
-  const t = `[오늘의 준비물] ${S.name ? S.name + '님이 ' : ''}최근 7일 동안 준비물을 다 챙긴 날은 ${days.length}일이에요${days.length ? ` (${days.map(k => kDate(k).getMonth() + 1 + '/' + kDate(k).getDate()).join(', ')})` : ''}. 모은 점수는 ${b}점이에요.${S.pt.won ? ` 용돈으로는 ${won(worth(b))}이에요.` : ''}`;
+  const t = `[오늘의 준비물] ${S.name ? S.name + '님이 ' : ''}최근 7일 동안 준비물을 다 챙긴 날은 ${days.length}일이에요${days.length ? ` (${days.map(k => kDate(k).getMonth() + 1 + '/' + kDate(k).getDate()).join(', ')})` : ''}. 모은 포인트는 ${b}포인트예요.${S.pt.won ? ` 용돈으로는 ${won(worth(b))}이에요.` : ''}`;
   $('shareText').value = t; $('shareText').classList.remove('hidden');
   try { await navigator.clipboard.writeText(t); toast('복사했어요. 카톡에 붙여 넣어 보내세요', false); }
   catch (e) { $('shareText').focus(); $('shareText').select(); toast('아래 글을 길게 눌러 복사해 주세요', false); }
